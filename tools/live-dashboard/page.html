@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live target</title>
+<style>
+  :root {
+    --ground: #EEF1F2; --surface: #FFFFFF; --surface-2: #F6F8F8;
+    --line: #D3DBDE; --line-soft: #E4EAEC;
+    --ink: #141D21; --ink-2: #445056; --ink-3: #6D797E;
+    --accent: #1D6F8C; --accent-soft: #E2EEF3;
+    --ok: #2F7D4F; --ok-soft: #E3F0E8;
+    --warn: #B26B00; --warn-soft: #F7EDDC;
+    --crit: #B23A3A; --crit-soft: #F7E3E3;
+    --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+    --sans: ui-sans-serif, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #101619; --surface: #182026; --surface-2: #1E272D;
+      --line: #2C383F; --line-soft: #232E34;
+      --ink: #DCE4E7; --ink-2: #A3B0B6; --ink-3: #7B888E;
+      --accent: #63B4D1; --accent-soft: #1B333E;
+      --ok: #6BC38F; --ok-soft: #17301F;
+      --warn: #DCA33F; --warn-soft: #33270F;
+      --crit: #E07B7B; --crit-soft: #331A1A;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #101619; --surface: #182026; --surface-2: #1E272D;
+    --line: #2C383F; --line-soft: #232E34;
+    --ink: #DCE4E7; --ink-2: #A3B0B6; --ink-3: #7B888E;
+    --accent: #63B4D1; --accent-soft: #1B333E;
+    --ok: #6BC38F; --ok-soft: #17301F;
+    --warn: #DCA33F; --warn-soft: #33270F;
+    --crit: #E07B7B; --crit-soft: #331A1A;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--ground); color: var(--ink);
+    font-family: var(--sans); font-size: 15px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 22px 60px; display: flex; flex-direction: column; gap: 26px; }
+
+  header { display: flex; flex-direction: column; gap: 10px; }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 27px; font-weight: 680; letter-spacing: -.022em; }
+  .sub { margin: 0; color: var(--ink-2); font-size: 14px; }
+
+  .status { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .dot.stale { background: var(--warn); }
+  .dot.dead { background: var(--crit); }
+
+  .bar { display: flex; flex-wrap: wrap; gap: 7px; }
+  .pill {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-3);
+    background: var(--surface); border: 1px solid var(--line-soft);
+    border-radius: 3px; padding: 4px 9px; font-variant-numeric: tabular-nums;
+  }
+
+  .banner {
+    display: none; padding: 13px 15px; border-radius: 4px;
+    background: var(--warn-soft); border: 1px solid var(--warn);
+    border-left-width: 3px; color: var(--ink); font-size: 13.5px;
+  }
+  .banner.show { display: block; }
+  .banner.bad { background: var(--crit-soft); border-color: var(--crit); }
+
+  .meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 13px; }
+  .meter {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
+    padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 2px;
+    position: relative; overflow: hidden;
+  }
+  .meter::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--accent); }
+  .meter-label { font-family: var(--mono); font-size: 10.5px; letter-spacing: .11em; text-transform: uppercase; color: var(--ink-3); }
+  .meter-value { font-family: var(--mono); font-size: 31px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .meter-sub { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+  h2 {
+    margin: 0 0 10px; font-size: 12px; font-weight: 640; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ink-2);
+    padding-bottom: 7px; border-bottom: 1px solid var(--line);
+  }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; }
+
+  .rows { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .row {
+    display: grid; grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1.2fr);
+    gap: 11px; align-items: baseline; padding: 7px 13px; border-top: 1px solid var(--line-soft);
+  }
+  .row:first-child { border-top: none; }
+  .row:nth-child(even) { background: var(--surface-2); }
+  .k { font-family: var(--mono); font-size: 12px; color: var(--ink-2); overflow-wrap: anywhere; }
+  .v { font-family: var(--mono); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .v.fail { color: var(--crit); font-weight: 500; }
+  .d { font-size: 12.5px; color: var(--ink-3); }
+
+  .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 13px; }
+  .chart { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .chart-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .chart-name { font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+  .chart-range { font-family: var(--mono); font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  canvas { display: block; width: 100%; height: 74px; }
+
+  footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--ink-3); font-size: 12.5px; max-width: 74ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="top">
+      <div>
+        <h1 id="title">Live target</h1>
+        <p class="sub">Polled over the debugger without stopping the target.</p>
+      </div>
+      <div class="status"><span class="dot" id="dot"></span><span id="status">connecting</span></div>
+    </div>
+    <div class="bar">
+      <span class="pill" id="p-tick">tick —</span>
+      <span class="pill" id="p-period">period —</span>
+      <span class="pill" id="p-cost">poll —</span>
+      <span class="pill" id="p-path">read path —</span>
+      <span class="pill" id="p-running">target —</span>
+    </div>
+  </header>
+
+  <div class="banner" id="banner"></div>
+
+  <div class="meters" id="meters"></div>
+
+  <section>
+    <h2>Live</h2>
+    <div class="cols"><div class="rows" id="live-a"></div><div class="rows" id="live-b"></div></div>
+  </section>
+
+  <section>
+    <h2>Trend</h2>
+    <div class="charts" id="charts"></div>
+  </section>
+
+  <section>
+    <h2>Calibration</h2>
+    <div class="cols"><div class="rows" id="cal-a"></div><div class="rows" id="cal-b"></div></div>
+  </section>
+
+  <section>
+    <h2>Stored settings</h2>
+    <div class="cols"><div class="rows" id="set-a"></div><div class="rows" id="set-b"></div></div>
+  </section>
+
+  <footer id="foot"></footer>
+
+</div>
+
+<script>
+/* Everything firmware-specific arrives from the server's watch file. This page
+   knows only the shape of /api/state, never what is being measured. */
+let CHARTS = [];
+
+const el = id => document.getElementById(id);
+const fmt = v => (v === null || v === undefined) ? "—" : (typeof v === "number" && !Number.isInteger(v) ? v.toFixed(6) : String(v));
+
+let lastGood = 0;
+
+function rows(target, entries) {
+  target.replaceChildren(...entries.map(e => {
+    const row = document.createElement("div");
+    row.className = "row";
+    const k = document.createElement("span"); k.className = "k"; k.textContent = e.name;
+    const v = document.createElement("span"); v.className = "v" + (e.failed ? " fail" : ""); v.textContent = e.failed ? "refused" : fmt(e.raw);
+    const d = document.createElement("span"); d.className = "d"; d.textContent = e.decoded ?? "";
+    row.append(k, v, d);
+    return row;
+  }));
+}
+
+function split(list) {
+  const half = Math.ceil(list.length / 2);
+  return [list.slice(0, half), list.slice(half)];
+}
+
+function drawChart(canvas, series) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+  if (!series || series.length < 2) return;
+
+  const css = getComputedStyle(document.documentElement);
+  const accent = css.getPropertyValue("--accent").trim();
+  const soft = css.getPropertyValue("--accent-soft").trim();
+  const line = css.getPropertyValue("--line-soft").trim();
+
+  let lo = Math.min(...series), hi = Math.max(...series);
+  if (hi === lo) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.15;
+  lo -= pad; hi += pad;
+  const pd = 6;
+  const x = i => (i / (series.length - 1)) * w;
+  const y = v => h - pd - ((v - lo) / (hi - lo)) * (h - pd * 2);
+
+  ctx.strokeStyle = line; ctx.lineWidth = 1;
+  for (const f of [0.5]) {
+    ctx.beginPath(); ctx.moveTo(0, h * f); ctx.lineTo(w, h * f); ctx.stroke();
+  }
+
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  series.forEach((v, i) => ctx.lineTo(x(i), y(v)));
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fillStyle = soft; ctx.fill();
+
+  ctx.beginPath();
+  series.forEach((v, i) => i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v)));
+  ctx.strokeStyle = accent; ctx.lineWidth = 1.6; ctx.lineJoin = "round"; ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(x(series.length - 1), y(series[series.length - 1]), 3, 0, Math.PI * 2);
+  ctx.fillStyle = accent; ctx.fill();
+}
+
+function ensureCharts() {
+  if (el("charts").childElementCount === CHARTS.length && CHARTS.length) return;
+  el("charts").replaceChildren(...CHARTS.map(c => {
+    const box = document.createElement("div"); box.className = "chart";
+    const top = document.createElement("div"); top.className = "chart-top";
+    const nm = document.createElement("span"); nm.className = "chart-name"; nm.textContent = c.name;
+    const rg = document.createElement("span"); rg.className = "chart-range"; rg.id = "rg-" + c.expr;
+    top.append(nm, rg);
+    const cv = document.createElement("canvas"); cv.id = "cv-" + c.expr;
+    box.append(top, cv);
+    return box;
+  }));
+}
+
+function render(s) {
+  const live = s.live || {}, stat = s.static || {};
+
+  CHARTS = s.charts || [];
+  document.title = s.title || "Live target";
+  el("title").textContent = s.title || "Live target";
+
+  el("p-tick").textContent = "tick " + s.tick;
+  el("p-period").textContent = "period " + s.periodMs + " ms";
+  el("p-cost").textContent = "poll " + (s.lastPollMs ?? "—") + " ms";
+  el("p-path").textContent = "read path " + (s.readPath ?? "—");
+  el("p-running").textContent = "target " + (s.targetRunning === true ? "running" : s.targetRunning === false ? "halted" : "—");
+
+  const banner = el("banner");
+  const msg = s.error || s.warning;
+  banner.className = "banner" + (msg ? " show" : "") + (s.error ? " bad" : "");
+  banner.textContent = msg || "";
+
+  const meters = (s.meters || []).map(m => {
+    const v = live[m.expr] ?? stat[m.expr];
+    return {
+      label: m.label,
+      value: v?.failed ? "refused" : (v?.decoded ?? fmt(v?.raw)),
+      sub: m.expr + " = " + fmt(v?.raw),
+    };
+  });
+  el("meters").replaceChildren(...meters.map(m => {
+    const d = document.createElement("div"); d.className = "meter";
+    const a = document.createElement("span"); a.className = "meter-label"; a.textContent = m.label;
+    const b = document.createElement("span"); b.className = "meter-value"; b.textContent = m.value;
+    const c = document.createElement("span"); c.className = "meter-sub"; c.textContent = m.sub;
+    d.append(a, b, c); return d;
+  }));
+
+  const liveList = Object.entries(live).map(([expr, v]) => ({ name: expr, ...v }));
+  const [la, lb] = split(liveList);
+  rows(el("live-a"), la); rows(el("live-b"), lb);
+
+  const statList = Object.entries(stat).map(([expr, v]) => ({ name: expr, ...v }));
+  const [ca, cb] = split(statList.filter(v => v.group === "cal"));
+  rows(el("cal-a"), ca); rows(el("cal-b"), cb);
+  const [sa, sb] = split(statList.filter(v => v.group === "set"));
+  rows(el("set-a"), sa); rows(el("set-b"), sb);
+
+  ensureCharts();
+  for (const c of CHARTS) {
+    const series = (s.history || {})[c.expr] || [];
+    drawChart(el("cv-" + c.expr), series);
+    const rg = el("rg-" + c.expr);
+    if (series.length) {
+      rg.textContent = `min ${Math.min(...series)} · max ${Math.max(...series)} · now ${series[series.length - 1]}`;
+    }
+  }
+
+  const anySeries = Object.values(s.history || {})[0] || [];
+  el("foot").textContent =
+    `Project ${s.project}. Started ${s.startedAt}. History holds the last ${anySeries.length} samples. ` +
+    `Values are read while the target executes, so a multi-byte variable can in principle be caught ` +
+    `part-way through an assignment — treat a lone wild reading in a 2- or 4-byte value as a torn read ` +
+    `rather than a real excursion. A CPU that enters HALT/STOP cannot be polled at all.`;
+}
+
+async function tick() {
+  try {
+    const res = await fetch("/api/state", { cache: "no-store" });
+    const s = await res.json();
+    render(s);
+    lastGood = Date.now();
+    el("dot").className = "dot";
+    el("status").textContent = "live";
+  } catch {
+    const age = Date.now() - lastGood;
+    el("dot").className = "dot " + (age > 5000 ? "dead" : "stale");
+    el("status").textContent = "server unreachable";
+  }
+}
+
+tick();
+setInterval(tick, 1000);
+window.addEventListener("resize", () => {
+  for (const c of CHARTS) {
+    const cv = el("cv-" + c.expr);
+    if (cv) drawChart(cv, []);
+  }
+  tick();
+});
+</script>
+</body>
+</html>

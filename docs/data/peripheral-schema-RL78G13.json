@@ -1,0 +1,153 @@
+{
+  "$comment": "Cross-referenced from two sources for CS+ for CC (RL78/G13): (1) the .mtpj <SETTING> blocks of two official Renesas sample projects (ground truth: setting names/values that genuinely occurred) (2) the WinForms designer .resources embedded in Plugins/CodePart/RL78G13/*.dll (UI control Items/Text, used to infer the legal value domain). No plain-text setting-name lookup table was found in any DLL or XML -- see the 'Investigation method and dead ends' section of ../peripheral-schema-investigation.md.",
+  "extractedAt": "2026-08-04",
+  "device": "RL78/G13",
+  "sources": {
+    "sampleProjects": [
+      "fixtures/sample-project/RL78_G13_Tutorial_Basic_Operation_CC.mtpj",
+      "C:\\Program Files (x86)\\Renesas Electronics\\CS+\\CC\\SampleProjects\\RL78\\RL78_G13_Tutorial_Analysis_CC\\RL78_G13_Tutorial_Analysis_CC.mtpj"
+    ],
+    "resourceDlls": [
+      "C:\\Program Files (x86)\\Renesas Electronics\\CS+\\CC\\Plugins\\CodePart\\RL78G13\\WdtRL78G13.dll",
+      "C:\\Program Files (x86)\\Renesas Electronics\\CS+\\CC\\Plugins\\CodePart\\RL78G13\\SystemRL78G13.dll",
+      "C:\\Program Files (x86)\\Renesas Electronics\\CS+\\CC\\Plugins\\CodePart\\RL78G13\\PortRL78G13.dll",
+      "C:\\Program Files (x86)\\Renesas Electronics\\CS+\\CC\\Plugins\\CodePart\\RL78G13\\TauRL78G13.dll"
+    ]
+  },
+  "peripherals": {
+    "WDT": {
+      "mtpjPath": "SETTING/WDT",
+      "dll": "Plugins/CodePart/RL78G13/WdtRL78G13.dll",
+      "resource": "RenesasElectronics.MicomTool.CodeGenerator.MacroCtrl.Wdt.resources",
+      "evidence": "Both sample projects agree exactly (both have 6 keys)",
+      "settings": [
+        {
+          "name": "Operation",
+          "exampleValue": "unused",
+          "legalValues": ["used", "unused"],
+          "uiControl": "rdoUsed / rdoUnused (radio button group grpMode)",
+          "notes": "Watchdog timer operation used/unused"
+        },
+        {
+          "name": "Overflow_time",
+          "exampleValue": "7",
+          "legalValues": ["0", "1", "2", "3", "4", "5", "6", "7"],
+          "uiControl": "cmbClkSelect (dropdown, grpClkSelect)",
+          "notes": "Index value among 8 options; corresponding display text 4/9/17/34/137/546/1092/4369 (2^6..2^16 / fIL), index 7 = 4369"
+        },
+        {
+          "name": "Window_opening_time",
+          "exampleValue": "2",
+          "legalValues": ["0", "1", "2"],
+          "uiControl": "cmbWinOpen (dropdown, grpWinOpen)",
+          "notes": "Index value among 3 options; corresponding display text 50/75/100 (%), index 2 = 100%"
+        },
+        {
+          "name": "Standby_operation",
+          "exampleValue": "enable",
+          "legalValues": ["enable", "disable"],
+          "uiControl": "rdoOperationEnable / rdoOperationStop (grpOperation, text is Enabled/Stopped)",
+          "notes": "Behaviour in HALT/STOP/SNOOZE mode"
+        },
+        {
+          "name": "Interval_interrupt",
+          "exampleValue": "use",
+          "legalValues": ["use", "unuse"],
+          "uiControl": "chkInterrupt (checkbox, grpInterrupt)",
+          "notes": "Whether the INTWDTI (overflow 75% + 1/2fIL) interrupt is enabled"
+        },
+        {
+          "name": "Interval_interrupt_priority",
+          "exampleValue": "3",
+          "legalValues": ["0", "1", "2", "3"],
+          "uiControl": "cmbPriority (_78K0RIntPRCombo, from CodeCommonLibrary.dll, grpInterrupt)",
+          "notes": "4 priority levels; the same control type maps to High/Level1/Level2/Low in the wdt.c template (see [!if WDT_PRIORITY ...] in the r_cg_wdt.c template)"
+        }
+      ]
+    },
+    "CGC": {
+      "mtpjPath": "SETTING/CGC",
+      "dll": "Plugins/CodePart/RL78G13/SystemRL78G13.dll",
+      "resource": "RenesasElectronics.MicomTool.CodeGenerator.MacroCtrl.SystemRL78G1x.resources",
+      "evidence": "Taken from the Analysis sample project (39 keys, more complete than the subset in the Basic_Operation sample); the literal string PIOR_Setting was found directly in SystemRL78G13.dll's IL (the only case where a setting name's plain text was found inside a DLL)",
+      "settings": [
+        { "name": "PIOR_Setting", "exampleValue": "FIX", "legalValues": ["FIX", null], "uiControl": "btnPIOR (the Fix settings button)", "notes": "The only setting name found as plain text in the DLL's raw bytes (UTF-16LE); other values unknown" },
+        { "name": "PIOR0..PIOR6, PIOR10..PIOR13", "exampleValue": "1", "legalValues": ["0", "1"], "uiControl": "chkPIOR0..chkPIOR13 (checkboxes, 'PIORn bit = 1')", "notes": "11 independent bit switches" },
+        { "name": "VDD", "exampleValue": "VDD0 / VDD5", "legalValues": ["VDD0", "VDD1", "VDD2", "VDD3", "VDD4", "VDD5"], "uiControl": "rdoVDD0..rdoVDD5 (grpVDD, Operation mode setting)", "notes": "Voltage mode, 6 options (each corresponding to a different voltage-range text)" },
+        { "name": "EVDD", "exampleValue": "EVDD1 / EVDD2", "legalValues": ["EVDD1", "EVDD2", "EVDD3", "EVDD4", "EVDD5"], "uiControl": "rdoEVDD1..rdoEVDD5 (grpEVDD)", "notes": "5 voltage-range options" },
+        { "name": "Main_system_clock", "exampleValue": "high-speed internal clock", "legalValues": ["high-speed internal clock", "high-speed system clock", "..."], "uiControl": "rdoHighInternal / rdoHighSystem (grpSystemClock)", "notes": "Text mapping: rdoHighInternal='High-speed OCO (fIH)', rdoHighSystem='High-speed system clock (fMX)'; the actual XML value strings were not fully enumerated" },
+        { "name": "High_speed_internal_oscillator", "exampleValue": "operation", "legalValues": ["operation", "stop"], "uiControl": "chkHighInternal.Text='Operation' (checkbox)", "notes": "" },
+        { "name": "High_speed_internal_frequency", "exampleValue": "9", "legalValues": ["0", "1", "2", "3", "4", "5", "6"], "uiControl": "cmbHighInternal.Items = 1/4/8/12/16/24/32 (MHz)", "notes": "Note: the mtpj example value 9 exceeds the 7 indices observed in the UI (0-6); presumably this device's available frequency list varies by chip, and the UI resource only reflects the designer's default list, not the final one -- should be flagged as uncertain" },
+        { "name": "High_speed_system_clock", "exampleValue": "stop", "legalValues": ["stop", "operation"], "uiControl": "chkHighSystem.Text='Operation'", "notes": "" },
+        { "name": "High_speed_system_input", "exampleValue": "X1", "legalValues": ["X1", "External"], "uiControl": "rdoSystemX1 / rdoSystemExternal", "notes": "" },
+        { "name": "HighSpeedSystemStable", "exampleValue": "7", "legalValues": ["unknown (indexed list)"], "uiControl": "lblStable/txt corresponds to grpHighSystem's Stable time field", "notes": "Could not find a corresponding dropdown option list in the resource" },
+        { "name": "High_speed_system_clock_frequency", "exampleValue": "5", "legalValues": ["unknown"], "uiControl": "grpHighSystem frequency field", "notes": "" },
+        { "name": "Sub_clock_operation", "exampleValue": "XT1", "legalValues": ["XT1", "External"], "uiControl": "rdoSubXT1 / rdoSubExt (grpSub)", "notes": "" },
+        { "name": "SubclockFrequency", "exampleValue": "32.768", "legalValues": ["32.768", "..."], "uiControl": "txtSubclkFreq.Text='32.768' (default value)", "notes": "Freely entered frequency value" },
+        { "name": "XT1_oscillator_oscillation_mode", "exampleValue": "0", "legalValues": ["0", "1", "2"], "uiControl": "cmbXT1Mode.Items = Low power/Normal/Ultra-low power", "notes": "" },
+        { "name": "SubClock", "exampleValue": "unused", "legalValues": ["used", "unused"], "uiControl": "chkSubClk.Text='Operation'", "notes": "" },
+        { "name": "Subclock_in_halt", "exampleValue": "0", "legalValues": ["0", "1"], "uiControl": "cmbSubInHalt.Items = Enables supply/Stops supply", "notes": "" },
+        { "name": "CPU_clock", "exampleValue": "0", "legalValues": ["unknown (indexed)"], "uiControl": "lblCPUPeripheral/grpCPUPeripheral", "notes": "" },
+        { "name": "Internal_low-speed_clock", "exampleValue": "15", "legalValues": ["15"], "uiControl": "txtLowInternal.Text='15' (fixed value; RL78/G13's fIL is fixed at 15kHz)", "notes": "" },
+        { "name": "RTC_clcok_selection", "exampleValue": "0", "legalValues": ["0", "1"], "uiControl": "cmbRTCclock.Items = Stop/15 (fIL) (note the original typo: clcok)", "notes": "" },
+        { "name": "RESET_PIN_USED", "exampleValue": "true", "legalValues": ["true", "false"], "uiControl": "rdoResetUsed.Text='Used (P125)'", "notes": "" },
+        { "name": "RESET_PIN_UNUSED", "exampleValue": "false", "legalValues": ["true", "false"], "uiControl": "rdoResetUnused.Text='Unused'", "notes": "Forms a mutually exclusive boolean pair with RESET_PIN_USED" },
+        { "name": "On_chip_debug", "exampleValue": "unused", "legalValues": ["used", "unused"], "uiControl": "rdoOnchipUsed / rdoOnchipUnused", "notes": "" },
+        { "name": "RRM", "exampleValue": "used", "legalValues": ["used", "unused"], "uiControl": "rdoRRMuse / rdoRRMunuse (Pseudo-RRM/DMM)", "notes": "" },
+        { "name": "Trace", "exampleValue": "Used", "legalValues": ["Used", "Unused"], "uiControl": "rdoTraceUsed / rdoTraceUnused", "notes": "Note the capitalisation differs from other boolean settings (Used is capitalised)" },
+        { "name": "Erase_flash_memory", "exampleValue": "yes", "legalValues": ["yes", "no"], "uiControl": "rdoFlash (Erase flash memory data) / rdoFlashNot (Do not erase)", "notes": "" },
+        { "name": "Security_ID_setting", "exampleValue": "used", "legalValues": ["used", "unused"], "uiControl": "chkSecurityID.Text='Use Security ID'", "notes": "" },
+        { "name": "Security_ID", "exampleValue": "0x00000000000000000000", "legalValues": ["freely entered 20 hex bytes"], "uiControl": "txtSecurityID.Text (10-byte hex default value)", "notes": "" },
+        { "name": "CG_ReadResetSource", "exampleValue": "generated", "legalValues": ["generated", "not generated"], "uiControl": "chkfunction.Text='Output the function for confirming reset source'", "notes": "" },
+        { "name": "Accessoperation", "exampleValue": "unused", "legalValues": ["used", "unused"], "uiControl": "rdoAccessUsed / rdoAccessUnused", "notes": "Illegal memory access detection" },
+        { "name": "RAMoperation", "exampleValue": "unused", "legalValues": ["used", "unused"], "uiControl": "rdoRAMUsed / rdoRAMUnused", "notes": "RAM guard" },
+        { "name": "RAMArea", "exampleValue": "0", "legalValues": ["unknown (cmbRAM: 128/256/512 bytes)"], "uiControl": "cmbRAM.Items", "notes": "" },
+        { "name": "PORToperation", "exampleValue": "unused", "legalValues": ["used", "unused"], "uiControl": "rdoPortUsed / rdoPortUnused", "notes": "Port register guard" },
+        { "name": "INToperation", "exampleValue": "unused", "legalValues": ["used", "unused"], "uiControl": "rdoInterruptUsed / rdoInterruptUnused", "notes": "Interrupt register guard" },
+        { "name": "CHIPoperation", "exampleValue": "unused", "legalValues": ["used", "unused"], "uiControl": "rdoChipUsed / rdoChipUnused", "notes": "Chip state control register guard" },
+        { "name": "DataFlash", "exampleValue": "unused", "legalValues": ["Enables data flash access", "Disables data flash access"], "uiControl": "rdoDFenable / rdoDFdisable", "notes": "" },
+        { "name": "ProgramFlash", "exampleValue": "unused", "legalValues": ["used", "unused"], "uiControl": "rdoFlashLibUse / rdoFlashLibUnuse", "notes": "" },
+        { "name": "Monitor", "exampleValue": "unused", "legalValues": ["used", "unused"], "uiControl": "rdoMonitorUse / rdoMonitorUnuse", "notes": "Monitoring point function" },
+        { "name": "StartStop", "exampleValue": "unused", "legalValues": ["used", "unused"], "uiControl": "rdoStart_StopUse / rdoStart_StopUnuse", "notes": "" },
+        { "name": "Emulator", "exampleValue": "E1", "legalValues": ["E1/E20", "E2", "E2 Lite"], "uiControl": "rdoE1_E20 / rdoE2 / rdoE2Lite", "notes": "" }
+      ]
+    },
+    "PORT_perPin": {
+      "mtpjPath": "SETTING/PORT/PortP{n}/P{nn}",
+      "dll": "Plugins/CodePart/RL78G13/PortRL78G13.dll",
+      "resource": "RenesasElectronics.MicomTool.CodeGenerator.MacroCtrl.PortItem.resources",
+      "evidence": "Analysis sample project (each pin repeats the same set of 5 keys)",
+      "settings": [
+        { "name": "Operation", "exampleValue": "unused", "legalValues": ["unused", "in", "out"], "uiControl": "rdbUnused / rdbIn / rdbOut", "notes": "" },
+        { "name": "Pull_up", "exampleValue": "unused", "legalValues": ["used", "unused"], "uiControl": "chkPU.Text='Pull-up'", "notes": "" },
+        { "name": "TTL_buffer", "exampleValue": "unused", "legalValues": ["used", "unused"], "uiControl": "chkTTL.Text='TTL buffer'", "notes": "" },
+        { "name": "N-ch_open-drain", "exampleValue": "unused", "legalValues": ["used", "unused"], "uiControl": "chkNch.Text='N-ch'", "notes": "" },
+        { "name": "Output_value", "exampleValue": "0", "legalValues": ["0", "1"], "uiControl": "chk1.Text='1' (output latch value)", "notes": "" }
+      ]
+    },
+    "TAU_Interval": {
+      "mtpjPath": "SETTING/TAU0/Channel{n}/TAUInterval{n}",
+      "dll": "Plugins/CodePart/RL78G13/TauRL78G13.dll",
+      "resource": "RenesasElectronics.MicomTool.CodeGenerator.MacroCtrl.TauInterval.resources",
+      "evidence": "Basic_Operation sample project Channel0 (14 keys, Interval mode example only; ChannelFunction determines which sub-mode the channel uses, such as TauInterval/TauPwm/TauOneShot etc., each with its own .resources)",
+      "settings": [
+        { "name": "ChannelFunction", "exampleValue": "1", "legalValues": ["0", "1", "..."], "uiControl": "(at the TAU0 level, not TAUInterval0)", "notes": "0 = unused; non-zero indicates which sub-function is enabled (Interval/PWM/OneShot/...), corresponding to the other 9 .resources inside TauRL78G13.dll (TauPwm, TauOneShot, TauSquare, etc.)" },
+        { "name": "Pinselection", "exampleValue": "-1", "legalValues": ["-1", "pin index"], "uiControl": "(at the TAU0 level)", "notes": "-1 = unspecified/default pin" },
+        { "name": "OperationMode", "exampleValue": "16bits", "legalValues": ["16bits", "both8bits", "high8bits", "low8bits"], "uiControl": "rdo16bits / rdoboth8bits / rdohigh8bits / rdolow8bits", "notes": "" },
+        { "name": "Count_clock", "exampleValue": "MCK clock", "legalValues": ["MCK clock", "other clock"], "uiControl": "rdoMacroCLK.Text='Macro clock (MCK)' / rdoSubCLK.Text='Other clock'", "notes": "" },
+        { "name": "Sub_clock_mode", "exampleValue": "-1", "legalValues": ["-1", "index"], "uiControl": "(a dropdown that's only active in Other clock mode)", "notes": "" },
+        { "name": "Interval_value", "exampleValue": "500", "legalValues": ["free numeric"], "uiControl": "txtlValue16bits (16-bit mode)", "notes": "" },
+        { "name": "Value_scale", "exampleValue": "0", "legalValues": ["0", "1", "2"], "uiControl": "cmbScale16bits.Items = ms/µs/ns", "notes": "" },
+        { "name": "Intervalvalue_High8bits", "exampleValue": "100", "legalValues": ["free numeric"], "uiControl": "txtValueHigh8bits (8+8-bit mode, high byte)", "notes": "" },
+        { "name": "Intervalvalue_High8bits_scale", "exampleValue": "-1", "legalValues": ["-1", "0", "1", "2"], "uiControl": "cmbScaleHigh8bits.Items = ms/µs/ns", "notes": "" },
+        { "name": "Intervalvalue_Low8bits", "exampleValue": "100", "legalValues": ["free numeric"], "uiControl": "txtlValueLow8bits (low byte)", "notes": "" },
+        { "name": "Intervalvalue_Low8bits_Scale", "exampleValue": "-1", "legalValues": ["-1", "0", "1", "2"], "uiControl": "cmbScaleLow8bits.Items = ms/µs/ns", "notes": "Note the capitalisation: Scale starts capitalised here, unlike scale above" },
+        { "name": "Generate_interrupt_when_couting_started", "exampleValue": "no", "legalValues": ["yes", "no"], "uiControl": "chkStartINT.Text='Generates INTTM#u#n when counting is started'", "notes": "The original 'couting' is Renesas's own official typo (should be 'counting'), kept as-is" },
+        { "name": "Interrupt", "exampleValue": "used", "legalValues": ["used", "unused"], "uiControl": "chkINTEn (16-bit mode interrupt)", "notes": "" },
+        { "name": "Interrupt_priority", "exampleValue": "3", "legalValues": ["0", "1", "2", "3"], "uiControl": "the priority dropdown corresponding to lblINTCR00Priority", "notes": "" },
+        { "name": "InterruptH_priority", "exampleValue": "3", "legalValues": ["0", "1", "2", "3"], "uiControl": "lblINTCR00PriorityH8", "notes": "High-byte interrupt priority in 8+8-bit mode" },
+        { "name": "InterruptH8", "exampleValue": "unused", "legalValues": ["used", "unused"], "uiControl": "chkINTEnHigh8bits", "notes": "" }
+      ]
+    }
+  }
+}

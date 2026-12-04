@@ -1,0 +1,100 @@
+{
+    "_comment": [
+        "Example watch file for the live dashboard. Copy it next to the firmware it",
+        "describes -- not into this repository -- and pass the path:",
+        "    npm run dashboard -- ../my-firmware/watch.json",
+        "",
+        "The names below are illustrative. Every expression is evaluated by CS+, so",
+        "anything csplus_evaluate_expression accepts works here, including SFRs by",
+        "name and struct or union members such as 'my_union.Word'.",
+        "",
+        "Three tiers, chosen by how the value behaves rather than by how much you",
+        "care about it. Each expression costs about 12ms to read.",
+        "",
+        "  live      every period -- values that move on their own, plus anything",
+        "            you want to see respond immediately while you edit it",
+        "  settings  every settingsEveryTicks (default 5) -- operator-editable, so",
+        "            it must be re-read or an edit never appears",
+        "  static    once at startup -- fixed for the run, e.g. calibration.",
+        "            GET /api/refresh re-reads static and settings on demand.",
+        "",
+        "Putting an editable value in 'static' is the one mistake worth guarding",
+        "against: the page shows the startup value forever and looks perfectly fine."
+    ],
+
+    "title": "Example target",
+    "projectPath": "c:\\path\\to\\YourProject.mtpj",
+    "periodMs": 1000,
+    "port": 7847,
+    "history": 180,
+
+    "enums": {
+        "runState": { "0": "INIT", "1": "IDLE", "2": "RUNNING", "3": "FAULT" },
+        "onOff": { "0": "off", "1": "on" }
+    },
+
+    "meters": [
+        { "label": "Speed", "expr": "measured_rpm" },
+        { "label": "Duty", "expr": "TDR01" },
+        { "label": "State", "expr": "run_state" }
+    ],
+
+    "charts": [
+        { "expr": "measured_rpm", "name": "measured speed (rpm)" },
+        { "expr": "adc_raw", "name": "raw ADC" }
+    ],
+
+    "live": [
+        { "expr": "measured_rpm", "label": "speed", "chart": true },
+        { "expr": "adc_raw", "label": "raw ADC", "chart": true },
+        {
+            "expr": "TDR01",
+            "label": "PWM compare",
+            "chart": true,
+            "linear": {
+                "lowExpr": "pwm_min",
+                "highExpr": "pwm_max",
+                "lowValue": 0,
+                "highValue": 100,
+                "unit": "%",
+                "decimals": 1
+            }
+        },
+        { "expr": "run_state", "label": "state", "enum": "runState" },
+        { "expr": "fault_flags", "label": "faults" },
+        { "expr": "supply_mv", "label": "supply", "scale": 0.001, "unit": "V", "decimals": 3 },
+        { "expr": "loop_ready", "label": "ready", "enum": "onOff" },
+        { "expr": "control_gain", "label": "gain", "float": true }
+    ],
+
+    "_writable_comment": [
+        "Omit this section entirely and the dashboard stays read-only, which is what it",
+        "is by default. Listing an expression here is the ONLY thing that lets",
+        "POST /api/set write it -- there is no free-text form of the endpoint, on purpose.",
+        "",
+        "So this list is the safety boundary, and it lives here rather than in the server",
+        "because the server ships to customers and must not know one firmware's variables.",
+        "A value that must never be touched is protected by being absent from this list,",
+        "not by whoever calls the endpoint remembering to avoid it.",
+        "",
+        "min/max are checked before anything reaches the target. type defaults to int;",
+        "use \"float\" for a floating-point expression."
+    ],
+    "writable": [
+        { "expr": "config_mode", "label": "mode", "type": "int", "min": 0, "max": 3 },
+        { "expr": "control_gain", "label": "gain", "type": "float", "min": 0, "max": 10 }
+    ],
+
+    "settingsEveryTicks": 5,
+    "settings": [
+        { "expr": "config_mode", "label": "mode", "group": "set", "enum": "runState" },
+        { "expr": "limit_high", "label": "upper limit", "group": "set", "scale": 0.1, "unit": "rpm" },
+        { "expr": "limit_low", "label": "lower limit", "group": "set", "scale": 0.1, "unit": "rpm" }
+    ],
+
+    "static": [
+        { "expr": "pwm_min", "label": "pwm_min", "group": "cal", "note": "duty floor" },
+        { "expr": "pwm_max", "label": "pwm_max", "group": "cal", "note": "duty ceiling" },
+        { "expr": "adc_zero", "label": "adc_zero", "group": "cal", "note": "reading at rest" }
+    ]
+}

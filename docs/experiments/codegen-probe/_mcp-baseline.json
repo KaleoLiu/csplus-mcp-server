@@ -1,0 +1,102 @@
+{
+  "plantedAt": "2026-08-04T14:11:07.404Z",
+  "generateType": "Merge",
+  "files": {
+    "r_cg_cgc.c": {
+      "sha": "634607292c9f0e39",
+      "lines": 76,
+      "insideMarker": "/* MCP_INSIDE_MARKER_r_cg_cgc.c -- must survive in Merge mode */",
+      "outsideMarker": "/* MCP_OUTSIDE_MARKER_r_cg_cgc.c -- expected to be destroyed */",
+      "insideLine": 35,
+      "outsideLine": 75
+    },
+    "r_cg_cgc.h": {
+      "sha": "eaf6f427e2b03ac2",
+      "lines": 174,
+      "insideMarker": "/* MCP_INSIDE_MARKER_r_cg_cgc.h -- must survive in Merge mode */",
+      "outsideMarker": "/* MCP_OUTSIDE_MARKER_r_cg_cgc.h -- expected to be destroyed */",
+      "insideLine": 170,
+      "outsideLine": 173
+    },
+    "r_cg_cgc_user.c": {
+      "sha": "e3d4884458a35d41",
+      "lines": 67,
+      "insideMarker": "/* MCP_INSIDE_MARKER_r_cg_cgc_user.c -- must survive in Merge mode */",
+      "outsideMarker": "/* MCP_OUTSIDE_MARKER_r_cg_cgc_user.c -- expected to be destroyed */",
+      "insideLine": 35,
+      "outsideLine": 66
+    },
+    "r_cg_port.c": {
+      "sha": "b94c6e2d108c39cc",
+      "lines": 67,
+      "insideMarker": "/* MCP_INSIDE_MARKER_r_cg_port.c -- must survive in Merge mode */",
+      "outsideMarker": "/* MCP_OUTSIDE_MARKER_r_cg_port.c -- expected to be destroyed */",
+      "insideLine": 35,
+      "outsideLine": 66
+    },
+    "r_cg_port.h": {
+      "sha": "d23296ba25d505df",
+      "lines": 211,
+      "insideMarker": "/* MCP_INSIDE_MARKER_r_cg_port.h -- must survive in Merge mode */",
+      "outsideMarker": "/* MCP_OUTSIDE_MARKER_r_cg_port.h -- expected to be destroyed */",
+      "insideLine": 207,
+      "outsideLine": 210
+    },
+    "r_cg_port_user.c": {
+      "sha": "93616cb7d9c3ef85",
+      "lines": 54,
+      "insideMarker": "/* MCP_INSIDE_MARKER_r_cg_port_user.c -- must survive in Merge mode */",
+      "outsideMarker": "/* MCP_OUTSIDE_MARKER_r_cg_port_user.c -- expected to be destroyed */",
+      "insideLine": 35,
+      "outsideLine": 53
+    },
+    "r_cg_timer.c": {
+      "sha": "f59fe4cb98681439",
+      "lines": 137,
+      "insideMarker": "/* MCP_INSIDE_MARKER_r_cg_timer.c -- must survive in Merge mode */",
+      "outsideMarker": "/* MCP_OUTSIDE_MARKER_r_cg_timer.c -- expected to be destroyed */",
+      "insideLine": 35,
+      "outsideLine": 136
+    },
+    "r_cg_timer.h": {
+      "sha": "0891124ced4f99c2",
+      "lines": 417,
+      "insideMarker": "/* MCP_INSIDE_MARKER_r_cg_timer.h -- must survive in Merge mode */",
+      "outsideMarker": "/* MCP_OUTSIDE_MARKER_r_cg_timer.h -- expected to be destroyed */",
+      "insideLine": 413,
+      "outsideLine": 416
+    },
+    "r_cg_timer_user.c": {
+      "sha": "8353379b1993416c",
+      "lines": 74,
+      "insideMarker": "/* MCP_INSIDE_MARKER_r_cg_timer_user.c -- must survive in Merge mode */",
+      "outsideMarker": "/* MCP_OUTSIDE_MARKER_r_cg_timer_user.c -- expected to be destroyed */",
+      "insideLine": 35,
+      "outsideLine": 73
+    },
+    "r_cg_userdefine.h": {
+      "sha": "fd8de1522065296f",
+      "lines": 41,
+      "insideMarker": "/* MCP_INSIDE_MARKER_r_cg_userdefine.h -- must survive in Merge mode */",
+      "outsideMarker": "/* MCP_OUTSIDE_MARKER_r_cg_userdefine.h -- expected to be destroyed */",
+      "insideLine": 37,
+      "outsideLine": 40
+    },
+    "r_main.c": {
+      "sha": "557c91e7e1f98c0a",
+      "lines": 88,
+      "insideMarker": "/* MCP_INSIDE_MARKER_r_main.c -- must survive in Merge mode */",
+      "outsideMarker": "/* MCP_OUTSIDE_MARKER_r_main.c -- expected to be destroyed */",
+      "insideLine": 37,
+      "outsideLine": 87
+    },
+    "r_systeminit.c": {
+      "sha": "947a710008ac3fba",
+      "lines": 86,
+      "insideMarker": "/* MCP_INSIDE_MARKER_r_systeminit.c -- must survive in Merge mode */",
+      "outsideMarker": "/* MCP_OUTSIDE_MARKER_r_systeminit.c -- expected to be destroyed */",
+      "insideLine": 37,
+      "outsideLine": 85
+    }
+  }
+}

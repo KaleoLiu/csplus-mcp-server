@@ -1,0 +1,53 @@
+{
+    "name": "csplus-mcp-server",
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "MCP Server for controlling Renesas CS+ for CC (RL78) from Claude Code",
+    "type": "module",
+    "main": "dist/index.js",
+    "bin": {
+        "csplus-install-skills": "dist/cli/install-skills.js"
+    },
+    "files": [
+        "dist",
+        "README.md",
+        "INSTALL.md",
+        "USAGE.md",
+        ".claude/skills/csplus-debug-hardware",
+        ".claude/skills/csplus-flash",
+        ".claude/skills/csplus-codegen"
+    ],
+    "scripts": {
+        "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+        "prebuild": "npm run clean",
+        "build": "tsc && node scripts/copy-data.mjs",
+        "prepare": "npm run build",
+        "dev": "tsc --watch",
+        "data:messages": "node scripts/extract-messages.mjs",
+        "start": "node dist/index.js",
+        "typecheck": "tsc --noEmit",
+        "lint": "biome lint .",
+        "format": "biome format . --write",
+        "check": "biome check .",
+        "check:fix": "biome check . --write",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "dashboard": "node tools/live-dashboard/server.mjs"
+    },
+    "dependencies": {
+        "@modelcontextprotocol/sdk": "^1.12.0",
+        "fast-xml-parser": "^4.5.0",
+        "iconv-lite": "^0.6.3",
+        "zod": "^3.24.0"
+    },
+    "devDependencies": {
+        "@biomejs/biome": "2.4.11",
+        "@types/node": "^22.0.0",
+        "typescript": "^5.7.0",
+        "vitest": "2.1.9"
+    },
+    "engines": {
+        "node": ">=20.0.0"
+    },
+    "private": true
+}

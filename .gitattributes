@@ -1,0 +1,32 @@
+# Normalise line endings so a checkout on another machine does not show every
+# file as modified.
+* text=auto
+
+# The text we lint must be LF in the WORKING TREE too, not only in the object
+# store. Biome formats to LF, so "stored LF, checked out native" meant a Windows
+# clone materialised every source file as CRLF and `npm run check` reported one
+# formatting error per file -- 111 of them, on a tree nobody had edited. It
+# stayed hidden through development only because the files were authored LF and
+# git had no reason to rewrite them until a branch switch re-materialised them.
+#
+# The CS+ project files below are -text and come after, so they still win: their
+# bytes are never rewritten.
+*.ts    text eol=lf
+*.mjs   text eol=lf
+*.js    text eol=lf
+*.json  text eol=lf
+*.md    text eol=lf
+*.html  text eol=lf
+
+# CS+ writes these itself and is picky about them; keep byte-for-byte what it
+# produced rather than letting git rewrite line endings inside a project file.
+*.mtpj  -text
+*.mtsp  -text
+*.rcpe  -text
+*.mtud  -text
+*.mot   -text
+*.map   -text
+
+# Generated reference data: large, machine-written, not worth diffing.
+src/data/messages.json  -diff
+package-lock.json       -diff linguist-generated

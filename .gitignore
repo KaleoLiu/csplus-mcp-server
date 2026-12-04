@@ -1,0 +1,33 @@
+# .claude/ is SHARED, not personal: the skills in .claude/skills/ are part of
+# this repository and must stay tracked. Only the per-machine override below is
+# excluded (a global ignore already covers it; repeating it here so nobody
+# "tidies up" by ignoring the whole directory).
+.claude/settings.local.json
+
+node_modules/
+dist/
+*.tsbuildinfo
+csplus-mcp-server.config.json
+.vitest/
+coverage/
+
+# CS+ build artifacts inside fixtures
+fixtures/**/DefaultBuild/
+fixtures/**/QualityReport*.txt
+fixtures/**/*.bak
+fixtures/**/compile_commands.json
+
+# Renesas documentation extracted from the CS+ install's CHM files: 3990 files,
+# 37 MB, and not ours to redistribute. The server does not need it at run time --
+# it reads the already-generated src/data/messages.json, which IS tracked.
+# Regenerate with `npm run data:messages`; see docs/README.md for where the CHMs live.
+docs/chm/
+
+# Projects for the hardware actually on the bench. Which boards and parts this
+# server was tested on is not shipped (CLAUDE.md 1.2e), so they live here,
+# locally, and are never committed. Docs call it "the reference board".
+bench/
+
+# CS+ writes a per-user <project>.<user>.mtud beside any project it opens.
+# The ones already tracked stay tracked; new ones are noise.
+fixtures/**/*.mtud
